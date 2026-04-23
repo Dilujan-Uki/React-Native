@@ -1,13 +1,23 @@
-// src/components/SubjectCard.js
 // Displays a single subject entry in the timetable
+// FIX: renamed from subjectCrad.js → SubjectCard.jsx
 
 import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet, Alert } from "react-native";
 import { deleteSubject } from "../api/client";
 
+// Format time from "09:00:00" → "9:00 AM"
+const formatTime = (timeStr) => {
+  if (!timeStr) return "";
+  const [hours, minutes] = timeStr.split(":");
+  const h        = parseInt(hours, 10);
+  const ampm     = h >= 12 ? "PM" : "AM";
+  const displayH = h % 12 || 12;
+  return `${displayH}:${minutes} ${ampm}`;
+};
+
 export default function SubjectCard({ subject, onDeleted }) {
+
   const handleDelete = () => {
-    // Ask for confirmation before deleting
     Alert.alert(
       "Remove Subject",
       `Remove "${subject.subject_name}" from ${subject.day}?`,
@@ -19,7 +29,7 @@ export default function SubjectCard({ subject, onDeleted }) {
           onPress: async () => {
             try {
               await deleteSubject(subject.id);
-              onDeleted(subject.id); // Tell parent to remove it from list
+              onDeleted(subject.id);
             } catch (err) {
               Alert.alert("Error", "Could not remove subject. Please try again.");
             }
@@ -29,42 +39,21 @@ export default function SubjectCard({ subject, onDeleted }) {
     );
   };
 
-  // Format time from "09:00:00" to "9:00 AM"
-  const formatTime = (timeStr) => {
-    if (!timeStr) return "";
-    const [hours, minutes] = timeStr.split(":");
-    const h = parseInt(hours);
-    const ampm = h >= 12 ? "PM" : "AM";
-    const displayHour = h % 12 || 12;
-    return `${displayHour}:${minutes} ${ampm}`;
-  };
-
   return (
     <View style={styles.card}>
-      {/* Left color accent bar */}
       <View style={styles.accent} />
 
       <View style={styles.content}>
-        {/* Subject name */}
         <Text style={styles.subjectName}>{subject.subject_name}</Text>
-
-        {/* Time row */}
         <Text style={styles.time}>
           🕐 {formatTime(subject.start_time)} — {formatTime(subject.end_time)}
         </Text>
-
-        {/* Optional details row */}
         <View style={styles.detailsRow}>
-          {subject.room && (
-            <Text style={styles.detail}>📍 Room {subject.room}</Text>
-          )}
-          {subject.teacher_name && (
-            <Text style={styles.detail}>👨‍🏫 {subject.teacher_name}</Text>
-          )}
+          {subject.room         && <Text style={styles.detail}> Room {subject.room}</Text>}
+          {subject.teacher_name && <Text style={styles.detail}> Teacher {subject.teacher_name}</Text>}
         </View>
       </View>
 
-      {/* Delete button */}
       <TouchableOpacity style={styles.deleteButton} onPress={handleDelete}>
         <Text style={styles.deleteText}>✕</Text>
       </TouchableOpacity>

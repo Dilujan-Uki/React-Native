@@ -1,4 +1,4 @@
-// src/screens/LoginScreen.js
+// src/screens/LoginScreen.jsx
 // User login form
 
 import React, { useState } from "react";
@@ -19,12 +19,11 @@ import { useAuth } from "../context/AuthContext";
 export default function LoginScreen({ navigation }) {
   const { login } = useAuth();
 
-  const [email, setEmail] = useState("");
+  const [email, setEmail]       = useState("");
   const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading]   = useState(false);
 
   const handleLogin = async () => {
-    // Basic validation
     if (!email.trim() || !password.trim()) {
       Alert.alert("Missing Fields", "Please enter both email and password.");
       return;
@@ -33,9 +32,9 @@ export default function LoginScreen({ navigation }) {
     setLoading(true);
     try {
       await login(email.trim(), password);
-      // Navigation happens automatically via AppNavigator when user state updates
+      // AppNavigator automatically switches to main tabs when user state updates
     } catch (err) {
-      const message = err.response?.data?.error || "Login failed. Please try again.";
+      const message = err.response?.data?.error ?? "Login failed. Please try again.";
       Alert.alert("Login Failed", message);
     } finally {
       setLoading(false);
@@ -43,13 +42,12 @@ export default function LoginScreen({ navigation }) {
   };
 
   return (
-    // KeyboardAvoidingView pushes content up when keyboard appears
     <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
-        
+
         {/* Header */}
         <View style={styles.header}>
           <Text style={styles.emoji}>📚</Text>
@@ -78,32 +76,31 @@ export default function LoginScreen({ navigation }) {
             placeholderTextColor="#555"
             value={password}
             onChangeText={setPassword}
-            secureTextEntry={true}
+            secureTextEntry
           />
 
-          {/* Login Button */}
           <TouchableOpacity
             style={[styles.button, loading && styles.buttonDisabled]}
             onPress={handleLogin}
             disabled={loading}
           >
-            {loading ? (
-              <ActivityIndicator color="#fff" />
-            ) : (
-              <Text style={styles.buttonText}>Log In</Text>
-            )}
+            {loading
+              ? <ActivityIndicator color="#fff" />
+              : <Text style={styles.buttonText}>Log In</Text>
+            }
           </TouchableOpacity>
 
-          {/* Link to Register */}
           <TouchableOpacity
             style={styles.linkButton}
             onPress={() => navigation.navigate("Register")}
           >
             <Text style={styles.linkText}>
-              Don't have an account? <Text style={styles.linkHighlight}>Register here</Text>
+              Don't have an account?{" "}
+              <Text style={styles.linkHighlight}>Register here</Text>
             </Text>
           </TouchableOpacity>
         </View>
+
       </ScrollView>
     </KeyboardAvoidingView>
   );

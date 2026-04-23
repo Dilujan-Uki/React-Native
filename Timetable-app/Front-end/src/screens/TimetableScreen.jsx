@@ -1,5 +1,4 @@
-// src/screens/TimetableScreen.js
-// Main timetable view with day tabs (Mon, Tue, Wed...)
+// Main timetable view with day tabs
 
 import React, { useState, useEffect, useCallback } from "react";
 import {
@@ -19,73 +18,77 @@ import SubjectCard from "../components/SubjectCard";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
-// Short version of day names for tabs
 const DAY_SHORT = {
-  Monday: "Mon",
-  Tuesday: "Tue",
+  Monday:    "Mon",
+  Tuesday:   "Tue",
   Wednesday: "Wed",
-  Thursday: "Thu",
-  Friday: "Fri",
-  Saturday: "Sat",
-  Sunday: "Sun",
+  Thursday:  "Thu",
+  Friday:    "Fri",
+  Saturday:  "Sat",
+  Sunday:    "Sun",
+};
+
+const getTodayName = () => {
+  const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  return days[new Date().getDay()];
 };
 
 export default function TimetableScreen() {
   const { user, logout } = useAuth();
 
-  const [timetable, setTimetable] = useState({}); // All subjects grouped by day
-  const [selectedDay, setSelectedDay] = useState("Monday");
-  const [loading, setLoading] = useState(true);
+  const [timetable, setTimetable]   = useState({});
+  const [selectedDay, setSelectedDay] = useState(getTodayName());
+  const [loading, setLoading]       = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  // Get today's day name
-  const getTodayName = () => {
-    const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-    return days[new Date().getDay()];
-  };
-
-  // Load timetable when screen comes into focus (e.g., after adding a subject)
+  // Reload every time the screen comes into focus (e.g. after adding a subject)
   useFocusEffect(
     useCallback(() => {
       loadTimetable();
     }, [])
   );
 
-  // Set selected day to today on first load
+  // Keep selectedDay in sync if the day changes while app is open
   useEffect(() => {
     setSelectedDay(getTodayName());
   }, []);
 
   const loadTimetable = async () => {
+    console.log("[Timetable] Fetching data...");
+    setLoading(true);
     try {
       const response = await getTimetable();
+      console.log("[Timetable] Data received:", Object.keys(response.data.timetable).length, "days");
       setTimetable(response.data.timetable);
     } catch (err) {
-      Alert.alert("Error", "Could not load timetable. Check your connection.");
+      console.error("[Timetable] Load error:", err.message);
+      const errorMsg = err.response?.data?.error ?? err.message ?? "Unknown error";
+      Alert.alert(
+        "Load Failed",
+        `Could not load your timetable.\n\nError: ${errorMsg}\n\nCheck your server at http://192.168.1.36:3000`
+      );
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
   };
 
-  // Pull-to-refresh
   const onRefresh = () => {
     setRefreshing(true);
     loadTimetable();
   };
 
-  // When a subject is deleted from SubjectCard, remove it from local state
   const handleSubjectDeleted = (deletedId) => {
     setTimetable((prev) => {
       const updated = { ...prev };
-      Object.keys(updated).forEach((day) => {
+      for (const day of Object.keys(updated)) {
         updated[day] = updated[day].filter((s) => s.id !== deletedId);
-      });
+      }
       return updated;
     });
   };
 
-  const todaySubjects = timetable[selectedDay] || [];
+  const todaySubjects = timetable[selectedDay] ?? [];
 
   if (loading) {
     return (
@@ -99,18 +102,20 @@ export default function TimetableScreen() {
   return (
     <View style={styles.container}>
 
-      {/* User greeting header */}
+      {/* Greeting + logout */}
       <View style={styles.header}>
         <View>
           <Text style={styles.greeting}>Hello, {user?.name?.split(" ")[0]} 👋</Text>
-          <Text style={styles.role}>{user?.role === "teacher" ? "👨‍🏫 Teacher" : "🎓 Student"}</Text>
+          <Text style={styles.role}>
+            {user?.role === "teacher" ? "👨‍🏫 Teacher" : "🎓 Student"}
+          </Text>
         </View>
         <TouchableOpacity onPress={logout} style={styles.logoutBtn}>
           <Text style={styles.logoutText}>Logout</Text>
         </TouchableOpacity>
       </View>
 
-      {/* Day tabs (horizontal scroll) */}
+      {/* Day tabs */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -118,9 +123,9 @@ export default function TimetableScreen() {
         contentContainerStyle={styles.tabsContent}
       >
         {DAYS.map((day) => {
-          const isSelected = selectedDay === day;
-          const isToday = day === getTodayName();
-          const subjectCount = timetable[day]?.length || 0;
+          const isSelected    = selectedDay === day;
+          const isToday       = day === getTodayName();
+          const subjectCount  = timetable[day]?.length ?? 0;
 
           return (
             <TouchableOpacity
@@ -131,24 +136,24 @@ export default function TimetableScreen() {
               <Text style={[styles.tabText, isSelected && styles.tabTextActive]}>
                 {DAY_SHORT[day]}
               </Text>
-              {/* Show dot if there are subjects */}
               {subjectCount > 0 && (
                 <View style={[styles.dot, isSelected && styles.dotActive]}>
                   <Text style={styles.dotText}>{subjectCount}</Text>
                 </View>
               )}
-              {/* Highlight today */}
               {isToday && <View style={styles.todayDot} />}
             </TouchableOpacity>
           );
         })}
       </ScrollView>
 
-      {/* Subject list for selected day */}
+      {/* Subject list */}
       <ScrollView
         style={styles.subjectList}
         contentContainerStyle={styles.subjectListContent}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#7c83fd" />}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#7c83fd" />
+        }
       >
         <Text style={styles.dayTitle}>{selectedDay}</Text>
 
@@ -168,6 +173,7 @@ export default function TimetableScreen() {
           ))
         )}
       </ScrollView>
+
     </View>
   );
 }

@@ -1,4 +1,3 @@
-// src/screens/RegisterScreen.js
 // New user registration form
 
 import React, { useState } from "react";
@@ -19,10 +18,10 @@ import { useAuth } from "../context/AuthContext";
 export default function RegisterScreen({ navigation }) {
   const { register } = useAuth();
 
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const [name, setName]       = useState("");
+  const [email, setEmail]     = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState("student"); // Default to student
+  const [role, setRole]       = useState("student");
   const [loading, setLoading] = useState(false);
 
   const handleRegister = async () => {
@@ -30,7 +29,6 @@ export default function RegisterScreen({ navigation }) {
       Alert.alert("Missing Fields", "Please fill in all fields.");
       return;
     }
-
     if (password.length < 6) {
       Alert.alert("Weak Password", "Password must be at least 6 characters.");
       return;
@@ -39,9 +37,9 @@ export default function RegisterScreen({ navigation }) {
     setLoading(true);
     try {
       await register(name.trim(), email.trim(), password, role);
-      // Navigation happens automatically
+      // AppNavigator automatically switches to main tabs
     } catch (err) {
-      const message = err.response?.data?.error || "Registration failed. Please try again.";
+      const message = err.response?.data?.error ?? "Registration failed. Please try again.";
       Alert.alert("Registration Failed", message);
     } finally {
       setLoading(false);
@@ -59,6 +57,7 @@ export default function RegisterScreen({ navigation }) {
         <Text style={styles.subtitle}>Join your school timetable</Text>
 
         <View style={styles.form}>
+
           <Text style={styles.label}>Full Name</Text>
           <TextInput
             style={styles.input}
@@ -88,10 +87,9 @@ export default function RegisterScreen({ navigation }) {
             placeholderTextColor="#555"
             value={password}
             onChangeText={setPassword}
-            secureTextEntry={true}
+            secureTextEntry
           />
 
-          {/* Role Selection */}
           <Text style={styles.label}>I am a...</Text>
           <View style={styles.roleContainer}>
             <TouchableOpacity
@@ -112,27 +110,24 @@ export default function RegisterScreen({ navigation }) {
             </TouchableOpacity>
           </View>
 
-          {/* Register Button */}
           <TouchableOpacity
             style={[styles.button, loading && styles.buttonDisabled]}
             onPress={handleRegister}
             disabled={loading}
           >
-            {loading ? (
-              <ActivityIndicator color="#fff" />
-            ) : (
-              <Text style={styles.buttonText}>Create Account</Text>
-            )}
+            {loading
+              ? <ActivityIndicator color="#fff" />
+              : <Text style={styles.buttonText}>Create Account</Text>
+            }
           </TouchableOpacity>
 
-          <TouchableOpacity
-            style={styles.linkButton}
-            onPress={() => navigation.goBack()}
-          >
+          <TouchableOpacity style={styles.linkButton} onPress={() => navigation.goBack()}>
             <Text style={styles.linkText}>
-              Already have an account? <Text style={styles.linkHighlight}>Log in</Text>
+              Already have an account?{" "}
+              <Text style={styles.linkHighlight}>Log in</Text>
             </Text>
           </TouchableOpacity>
+
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

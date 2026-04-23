@@ -1,4 +1,3 @@
-// src/screens/ManageScreen.js
 // Screen to add new subjects to the timetable
 
 import React, { useState } from "react";
@@ -18,27 +17,22 @@ import { addSubject } from "../api/client";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
-export default function ManageScreen() {
-  const [selectedDay, setSelectedDay] = useState("Monday");
-  const [subjectName, setSubjectName] = useState("");
-  const [startTime, setStartTime] = useState("");
-  const [endTime, setEndTime] = useState("");
-  const [room, setRoom] = useState("");
-  const [teacherName, setTeacherName] = useState("");
-  const [loading, setLoading] = useState(false);
+const isValidTime = (time) => /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/.test(time);
 
-  // Validate time format (must be HH:MM like 09:30)
-  const isValidTime = (time) => {
-    const regex = /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/;
-    return regex.test(time);
-  };
+export default function ManageScreen() {
+  const [selectedDay, setSelectedDay]   = useState("Monday");
+  const [subjectName, setSubjectName]   = useState("");
+  const [startTime, setStartTime]       = useState("");
+  const [endTime, setEndTime]           = useState("");
+  const [room, setRoom]                 = useState("");
+  const [teacherName, setTeacherName]   = useState("");
+  const [loading, setLoading]           = useState(false);
 
   const handleAddSubject = async () => {
     if (!subjectName.trim()) {
       Alert.alert("Missing Info", "Please enter a subject name.");
       return;
     }
-
     if (!isValidTime(startTime) || !isValidTime(endTime)) {
       Alert.alert("Invalid Time", "Please enter times in HH:MM format.\nExample: 09:30 or 14:00");
       return;
@@ -47,24 +41,23 @@ export default function ManageScreen() {
     setLoading(true);
     try {
       await addSubject({
-        day: selectedDay,
+        day:          selectedDay,
         subject_name: subjectName.trim(),
-        start_time: startTime,
-        end_time: endTime,
-        room: room.trim() || null,
+        start_time:   startTime,
+        end_time:     endTime,
+        room:         room.trim()        || null,
         teacher_name: teacherName.trim() || null,
       });
 
       Alert.alert("✅ Success!", `${subjectName} added to ${selectedDay}!`);
 
-      // Clear the form
       setSubjectName("");
       setStartTime("");
       setEndTime("");
       setRoom("");
       setTeacherName("");
     } catch (err) {
-      const message = err.response?.data?.error || "Failed to add subject.";
+      const message = err.response?.data?.error ?? "Failed to add subject.";
       Alert.alert("Error", message);
     } finally {
       setLoading(false);
@@ -76,13 +69,10 @@ export default function ManageScreen() {
       style={styles.container}
       behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        keyboardShouldPersistTaps="handled"
-      >
+      <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+
         <Text style={styles.pageTitle}>Add New Subject</Text>
 
-        {/* Day selector */}
         <Text style={styles.sectionTitle}>Select Day</Text>
         <ScrollView
           horizontal
@@ -103,9 +93,8 @@ export default function ManageScreen() {
           ))}
         </ScrollView>
 
-        {/* Form fields */}
         <View style={styles.form}>
-          {/* Subject Name */}
+
           <Text style={styles.label}>Subject Name *</Text>
           <TextInput
             style={styles.input}
@@ -115,7 +104,6 @@ export default function ManageScreen() {
             onChangeText={setSubjectName}
           />
 
-          {/* Time row */}
           <View style={styles.timeRow}>
             <View style={styles.timeField}>
               <Text style={styles.label}>Start Time *</Text>
@@ -145,7 +133,6 @@ export default function ManageScreen() {
 
           <Text style={styles.hint}>Use 24-hour format: 09:00, 14:30, etc.</Text>
 
-          {/* Room (optional) */}
           <Text style={styles.label}>Room / Location (optional)</Text>
           <TextInput
             style={styles.input}
@@ -155,7 +142,6 @@ export default function ManageScreen() {
             onChangeText={setRoom}
           />
 
-          {/* Teacher name (optional) */}
           <Text style={styles.label}>Teacher Name (optional)</Text>
           <TextInput
             style={styles.input}
@@ -165,27 +151,26 @@ export default function ManageScreen() {
             onChangeText={setTeacherName}
           />
 
-          {/* Submit */}
           <TouchableOpacity
             style={[styles.button, loading && styles.buttonDisabled]}
             onPress={handleAddSubject}
             disabled={loading}
           >
-            {loading ? (
-              <ActivityIndicator color="#fff" />
-            ) : (
-              <Text style={styles.buttonText}>+ Add to {selectedDay}</Text>
-            )}
+            {loading
+              ? <ActivityIndicator color="#fff" />
+              : <Text style={styles.buttonText}>+ Add to {selectedDay}</Text>
+            }
           </TouchableOpacity>
+
         </View>
 
-        {/* Info note */}
         <View style={styles.infoBox}>
           <Text style={styles.infoText}>
             💡 To remove a subject, go to the Timetable tab, find the subject,
             and tap the ✕ button on the right.
           </Text>
         </View>
+
       </ScrollView>
     </KeyboardAvoidingView>
   );

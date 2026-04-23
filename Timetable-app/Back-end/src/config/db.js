@@ -1,20 +1,24 @@
-const { Pool, Client } = require("pg");
-require("dotenv").config();
+import pg from "pg";
+import dotenv from "dotenv";
+
+dotenv.config();
+
+const { Pool } = pg;
 
 const pool = new Pool({
-    connectionString: process.env.DATABASE_URL,
-    ssl: {
-        rejectUnauthorized: false,
-    }
+  connectionString: process.env.DATABASE_URL,
+  ssl: {
+    rejectUnauthorized: false,
+  },
 });
 
 pool.connect((err, client, release) => {
-    if (err) {
-        console.log("error connecting to database", err);
-        process.exit(1);
-    }
-    console.log("connected to database");
-    release();
+  if (err) {
+    console.error("Error connecting to database:", err.message);
+    process.exit(1);
+  }
+  console.log(" Connected to Neon database");
+  release();
 });
 
-module.exports = pool;  
+export default pool;

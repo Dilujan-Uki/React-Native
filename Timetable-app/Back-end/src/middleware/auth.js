@@ -1,21 +1,24 @@
-const jwt = require("jsonwebtoken");
+import jwt from "jsonwebtoken";
 
 const authMiddleware = (req, res, next) => {
-    const authHeader = req.headers.authorization
+  const authHeader = req.headers.authorization;
 
-    if(authHeader || !authHeader.startsWith("Bearer ")){
-        return res.status(401).json({msg: "No Token, provided. Plaese login."})
-    }
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    console.log("[Auth] No Bearer token provided in headers");
+    return res.status(401).json({ error: "No token provided. Please login." });
+  }
 
-    const token = authHeader.split(" ")[1]
+  const token = authHeader.split(" ")[1];
 
-    try{
-        const decoded = jwt.verify(token, process.env.JWT_SECRET)
-        req.user = decoded
-        next()
-    }catch(err){
-        return res.status(401).json({error: "Invalid or expired token. Please login again"} )
-    }
-}
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    req.user = decoded; // { id, email, role }
+    console.log(`[Auth] Token verified for user: ${decoded.email}`);
+    next();
+  } catch (err) {
+    console.error("[Auth] Token verification failed:", err.message);
+    return res.status(401).json({ error: "Invalid or expired token. Please login again." });
+  }
+};
 
-module.exports = authMiddleware;
+export default authMiddleware;
